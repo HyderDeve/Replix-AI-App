@@ -92,6 +92,12 @@ declare global {
       onSave: (next: UserProfile) => void;
     }
 
+    interface SectionHeaderProps{ 
+      title: string;
+      actionLabel: string;
+      onPress: () => void 
+    };
+
 }
 
 export {};
