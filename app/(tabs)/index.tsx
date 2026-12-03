@@ -3,27 +3,17 @@ import { Camera, Megaphone, Palette, Play, Upload } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Card from "@/components/Card";
-import ScreenHeader from "@/components/ScreenHeader";
+
 import { BRAND, CREDITS, PLANS, RECENTS, STUDIOS, USER_NAME } from "@/constants/data";
 import { colors } from "@/constants/theme";
 import useAppTheme from "@/hooks/useAppTheme";
 
+import Card from "@/components/Card";
+import ScreenHeader from "@/components/ScreenHeader";
+import SectionHeader from "@/components/SectionHeader";
+
 const STUDIO_ICONS = { photo: Camera, ad: Megaphone, video: Play } as const;
 
-const SectionHeader = ({ title, actionLabel, onPress }: SectionHeaderProps) => (
-  <View className="flex-row items-center justify-between">
-    <Text className="font-sans-bold text-xl text-primary dark:text-[#8fb4ff]">{title}</Text>
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${actionLabel}: ${title}`}
-      onPress={onPress}
-      className="rounded-full border border-border px-3.5 py-1.5 active:opacity-70 dark:border-white/10"
-    >
-      <Text className="font-sans-semibold text-[13px] text-primary dark:text-[#8fb4ff]">{actionLabel}</Text>
-    </Pressable>
-  </View>
-);
 
 const App = () => {
   const router = useRouter();
