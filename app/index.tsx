@@ -1,8 +1,14 @@
 import "@/global.css";
 import { Redirect } from "expo-router";
 
+import { useSession } from "@/hooks/useSession";
+
 const Index = () => {
-  return <Redirect href="/(tabs)" />;
+  const { status } = useSession();
+
+  if (status === "loading") return null;
+
+  return <Redirect href={status === "signedIn" ? "/(tabs)" : "/(auth)/sign-in"} />;
 }
 
 

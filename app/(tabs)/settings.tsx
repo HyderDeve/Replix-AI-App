@@ -1,5 +1,4 @@
 import { colors } from "@/constants/theme";
-import { BRAND, CREDITS, USER_NAME, USER_EMAIL } from "@/constants/data";
 import {
   Bell,
   CirclePlus,
@@ -14,7 +13,7 @@ import {
 } from "lucide-react-native";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import Card from "@/components/Card";
@@ -25,7 +24,11 @@ import ThemeToggle from "@/components/ThemeToggle";
 import ScreenHeader from "@/components/ScreenHeader";
 import Profile from "@/components/Profile";
 import ProfileEditModal from "@/components/ProfileEditModal";
+import OptionSheet from "@/components/OptionSheet";
 import  useAppTheme from "@/hooks/useAppTheme";
+import { useApi } from "@/hooks/useApi";
+import { useSession } from "@/hooks/useSession";
+import { ApiError, brandKitApi, plansApi, preferencesApi } from "@/lib/api";
 
 // Placeholder profile data (swap for real user data later)
 
@@ -33,9 +36,36 @@ import  useAppTheme from "@/hooks/useAppTheme";
 const Settings = () => {
 
   const { isDark, toggleTheme, background } = useAppTheme();
-  const [notifications, setNotifications] = useState(true);
-  const [profile, setProfile] = useState<UserProfile>({ name: USER_NAME, email: USER_EMAIL });
+  const { user, signOut } = useSession();
+  const { data: subscription } = useApi(plansApi.getSubscription);
+  const { data: brand } = useApi(brandKitApi.getActiveBrandKit);
+  const { data: prefs, mutate: setPrefs } = useApi(preferencesApi.getPreferences);
+
+  // The backend has no "update profile" route yet, so edits made in the sheet stay on this screen only.
+  const [profileEdits, setProfileEdits] = useState<UserProfile | null>(null);
+  const profile: UserProfile = profileEdits ?? {
+    name: user ? `${user.first_name} ${user.last_name}`.trim() : "",
+    email: user?.email ?? "",
+  };
   const [isProfileModalVisible, setProfileModalVisible] = useState(false);
+  const [sheet, setSheet] = useState<"quality" | "language" | null>(null);
+
+  const planName = subscription?.plan_name ?? "";
+
+  // Every preferences PATCH returns the full, updated preferences.
+  const savePreference = async (save: () => Promise<preferencesApi.Preferences>, optimistic?: Partial<preferencesApi.Preferences>) => {
+    const before = prefs;
+    if (before && optimistic) setPrefs({ ...before, ...optimistic });
+    try {
+      setPrefs(await save());
+    } catch (e) {
+      if (before) setPrefs(before);
+      Alert.alert("Couldn't save", ApiError.from(e).userMessage);
+    }
+  };
+
+  const exportQualityLabel = preferencesApi.EXPORT_QUALITIES.find((q) => q.value === prefs?.export_quality)?.label;
+  const languageLabel = preferencesApi.LANGUAGES.find((l) => l.value === prefs?.language)?.label;
 
   
   return (
@@ -64,7 +94,7 @@ const Settings = () => {
           name={profile.name}
           email={profile.email}
           imageUri={profile.imageUri}
-          plan={CREDITS.plan}
+          plan={planName}
           onPress={() => setProfileModalVisible(true)}
         />
 
@@ -72,11 +102,11 @@ const Settings = () => {
         <View className="flex-row items-center justify-between gap-3 rounded-[20px] border border-transparent bg-primary-dark p-4 dark:border-white/10">
           <View>
             <Text className="font-sans text-xs text-on-dark-muted">Current plan</Text>
-            <Text className="mt-0.5 font-sans-bold text-lg text-on-dark">{CREDITS.plan}</Text>
+            <Text className="mt-0.5 font-sans-bold text-lg text-on-dark">{planName}</Text>
             <View className="mt-1.5 flex-row items-center gap-1.5">
               <View className="size-3.5 rounded-full bg-accent" />
               <Text className="font-sans text-xs text-on-dark-muted">
-                {CREDITS.used}/{CREDITS.limit} credits
+                {subscription ? `${subscription.credits_used}/${subscription.credits_limit}` : "—"} credits
               </Text>
             </View>
           </View>
@@ -100,8 +130,8 @@ const Settings = () => {
           <SettingsRow
             icon={ImageIcon}
             label="Default export quality"
-            value="High"
-            onPress={() => console.log("export quality")}
+            value={exportQualityLabel}
+            onPress={() => setSheet("quality")}
           />
         </SettingsGroup>
 
@@ -109,14 +139,14 @@ const Settings = () => {
         <SettingsGroup title="Brand">
           <SettingsRow
             icon={Star}
-            label={BRAND.name}
-            value="Active"
-            onPress={() => console.log("open brand kit")}
+            label={brand?.name ?? "Brand kit"}
+            value={brand?.is_active ? "Active" : undefined}
+            onPress={() => router.push("/(brand-kit)")}
           />
           <SettingsRow
             icon={CirclePlus}
             label="Create a new brand kit"
-            onPress={() => console.log("new brand kit")}
+            onPress={() => router.push("/(brand-kit)/new")}
           />
         </SettingsGroup>
 
@@ -128,21 +158,23 @@ const Settings = () => {
             right={
               <MiniSwitch
                 label="Notifications"
-                value={notifications}
-                onValueChange={setNotifications}
+                value={prefs?.notifications_enabled ?? false}
+                onValueChange={(enabled) =>
+                  savePreference(() => preferencesApi.setNotifications(enabled), { notifications_enabled: enabled })
+                }
               />
             }
           />
           <SettingsRow
             icon={Globe}
             label="Language"
-            value="English"
-            onPress={() => console.log("language")}
+            value={languageLabel}
+            onPress={() => setSheet("language")}
           />
           <SettingsRow
             icon={Lock}
             label="Privacy & security"
-            onPress={() => console.log("privacy")}
+            onPress={() => router.push("/privacy")}
           />
         </SettingsGroup>
 
@@ -151,12 +183,12 @@ const Settings = () => {
           <SettingsRow
             icon={CircleQuestionMark}
             label="Help center"
-            onPress={() => console.log("help")}
+            onPress={() => router.push("/help")}
           />
           <SettingsRow
             icon={FileText}
             label="Terms & privacy policy"
-            onPress={() => console.log("terms")}
+            onPress={() => router.push("/terms")}
           />
         </SettingsGroup>
 
@@ -164,7 +196,7 @@ const Settings = () => {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Log out"
-          onPress={() => console.log("log out")}
+          onPress={signOut}
         >
           <Card className="min-h-13 flex-row items-center justify-center gap-2">
             <LogOut size={18} color={colors.destructive} />
@@ -181,7 +213,24 @@ const Settings = () => {
         visible={isProfileModalVisible}
         profile={profile}
         onClose={() => setProfileModalVisible(false)}
-        onSave={setProfile}
+        onSave={setProfileEdits}
+      />
+
+      <OptionSheet
+        visible={sheet === "quality"}
+        title="Default export quality"
+        options={preferencesApi.EXPORT_QUALITIES}
+        selected={prefs?.export_quality}
+        onSelect={(quality) => savePreference(() => preferencesApi.setExportQuality(quality), { export_quality: quality })}
+        onClose={() => setSheet(null)}
+      />
+      <OptionSheet
+        visible={sheet === "language"}
+        title="Language"
+        options={preferencesApi.LANGUAGES}
+        selected={prefs?.language}
+        onSelect={(language) => savePreference(() => preferencesApi.setLanguage(language), { language })}
+        onClose={() => setSheet(null)}
       />
     </SafeAreaView>
   );

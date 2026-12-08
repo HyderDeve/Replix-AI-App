@@ -60,7 +60,15 @@
       "expo-image",
       "expo-status-bar",
       "expo-web-browser",
-      "@stripe/stripe-react-native"
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Replix AI uses your photos so you can add product images.",
+          "cameraPermission": "Replix AI uses the camera so you can photograph a product."
+        }
+      ],
+      "@stripe/stripe-react-native",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

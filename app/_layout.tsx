@@ -2,6 +2,7 @@ import '@/global.css';
 import { useFonts } from 'expo-font';
 import { SplashScreen, Stack, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
+import { SessionProvider } from '@/hooks/useSession';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,7 +42,9 @@ function RootLayoutContent() {
 export default function RootLayout() {
 
   const content = (
+    <SessionProvider>
       <RootLayoutContent/>
+    </SessionProvider>
   );
 
   return content

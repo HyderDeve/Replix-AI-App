@@ -1,9 +1,10 @@
 import { tabs } from "@/constants/data";
 import { colors, components } from '@/constants/theme';
 import clsx from 'clsx';
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import { Image, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSession } from '@/hooks/useSession';
 
 const tabBar = components.tabBar;
 
@@ -19,11 +20,11 @@ const TabIcon = ({focused, icon} : TabIconProps) => {
 
 
 const TabLayout = () => {
-    // const { isLoaded, isSignedIn } = useAuth();
+    const { status } = useSession();
     const insets = useSafeAreaInsets();
 
-    // if (!isLoaded) return null;
-    // if (!isSignedIn) return <Redirect href="/(auth)/sign-in" />;
+    if (status === "loading") return null;
+    if (status === "signedOut") return <Redirect href="/(auth)/sign-in" />;
 
 
     return <Tabs // This is the floating tabs layout component which is made like this for future reference 

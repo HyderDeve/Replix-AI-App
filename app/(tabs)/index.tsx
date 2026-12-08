@@ -4,9 +4,12 @@ import { useRouter } from "expo-router";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { BRAND, CREDITS, PLANS, RECENTS, STUDIOS, USER_NAME } from "@/constants/data";
+import { RECENTS, STUDIOS } from "@/constants/data";
 import { colors } from "@/constants/theme";
 import useAppTheme from "@/hooks/useAppTheme";
+import { useApi } from "@/hooks/useApi";
+import { useSession } from "@/hooks/useSession";
+import { brandKitApi, plansApi } from "@/lib/api";
 
 import Card from "@/components/Card";
 import ScreenHeader from "@/components/ScreenHeader";
@@ -18,7 +21,16 @@ const STUDIO_ICONS = { photo: Camera, ad: Megaphone, video: Play } as const;
 const App = () => {
   const router = useRouter();
   const { background } = useAppTheme();
-  const creditsPct = Math.min(100, (CREDITS.used / CREDITS.limit) * 100);
+  const { user } = useSession();
+  const { data: subscription } = useApi(plansApi.getSubscription);
+  const { data: allPlans } = useApi(plansApi.listPlans);
+  const { data: brand } = useApi(brandKitApi.getActiveBrandKit);
+
+  const userName = user?.first_name ?? "";
+  const plans = (allPlans ?? []).filter(plansApi.isPaidPlan).map(plansApi.toUiPlan);
+  const used = subscription?.credits_used ?? 0;
+  const limit = subscription?.credits_limit ?? 0;
+  const creditsPct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
 
   return (
     <SafeAreaView className="flex-1" style={{ backgroundColor: background }} edges={["top"]}>
@@ -28,11 +40,11 @@ const App = () => {
           left={
             <>
               <View className="size-11 items-center justify-center rounded-full bg-primary">
-                <Text className="font-sans-extrabold text-lg text-on-dark">{USER_NAME.charAt(0)}</Text>
+                <Text className="font-sans-extrabold text-lg text-on-dark">{userName.charAt(0).toUpperCase()}</Text>
               </View>
               <View>
-                <Text className="font-sans-extrabold text-lg text-primary-dark dark:text-[#f3f5fb]">{USER_NAME}</Text>
-                <Text className="font-sans text-xs text-muted-foreground dark:text-[#a9b3cc]">{BRAND.name}</Text>
+                <Text className="font-sans-extrabold text-lg text-primary-dark dark:text-[#f3f5fb]">{userName}</Text>
+                <Text className="font-sans text-xs text-muted-foreground dark:text-[#a9b3cc]">{brand?.name ?? ""}</Text>
               </View>
             </>
           }
@@ -42,12 +54,12 @@ const App = () => {
         <View className="h-44 justify-between rounded-[28px] bg-accent p-5.5">
           <View className="flex-row items-center justify-between">
             <Text className="font-sans-semibold text-[15px] text-primary-dark/70">Credits</Text>
-            <Text className="font-sans-semibold text-[15px] text-primary-dark/70">{CREDITS.plan} plan</Text>
+            <Text className="font-sans-semibold text-[15px] text-primary-dark/70">{subscription ? `${subscription.plan_name} plan` : ""}</Text>
           </View>
           <View>
             <View className="flex-row items-end justify-between">
               <Text className="font-sans-extrabold text-[28px] text-primary-dark">
-                {CREDITS.used} / {CREDITS.limit}
+                {subscription ? `${used} / ${limit}` : "—"}
               </Text>
               <Text className="font-sans-semibold text-[13px] text-primary-dark">Used this month</Text>
             </View>
@@ -141,7 +153,7 @@ const App = () => {
         <View className="gap-3.5">
           <SectionHeader title="Plans" actionLabel="Pricing" onPress={() => router.push("/pricing")} />
           <View className="flex-row gap-3">
-            {PLANS.map((plan) => (
+            {plans.map((plan) => (
               <Pressable
                 key={plan.id}
                 accessibilityRole="button"
@@ -164,7 +176,7 @@ const App = () => {
                     numberOfLines={2}
                     className={`mt-0.5 font-sans text-[11px] ${plan.popular ? "text-on-dark-muted" : "text-muted-foreground dark:text-[#a9b3cc]"}`}
                   >
-                    {plan.features[0].split("/")[0]}
+                    {plan.features[0]?.split("/")[0]}
                   </Text>
                 </Card>
               </Pressable>
