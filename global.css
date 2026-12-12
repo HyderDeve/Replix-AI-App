@@ -4,6 +4,7 @@
 
 @import "nativewind/theme";
 
+/* Your custom theme vars — coexist with nativewind's */
 @theme {
     --color-background: #f7f6f4;
     --color-foreground: #111111;
@@ -48,37 +49,47 @@
     --font-sans-extrabold: sans-extrabold;
 }
 
-    @utility tabs-icon {
-        @apply size-12 items-center justify-center;
-    }
+/* Component utilities — keep these segregated from theme */
+@utility tabs-icon {
+    @apply size-12 items-center justify-center;
+}
 
-    @utility tabs-pill {
-        @apply size-12 items-center justify-center rounded-full bg-transparent;
-    }
+@utility tabs-pill {
+    @apply size-12 items-center justify-center rounded-full bg-transparent;
+}
 
-    @utility tabs-active {
-        @apply bg-accent;
-    }
+@utility tabs-active {
+    @apply bg-accent;
+}
 
-    @utility tabs-glyph {
-        @apply size-6;
-    }
-    @utility list-head {
-        @apply my-5 flex-row items-center justify-between;
-    }
+@utility tabs-glyph {
+    @apply size-6;
+}
 
-    @utility list-title {
-        @apply text-2xl font-sans-bold text-primary;
-    }
+@utility list-head {
+    @apply my-5 flex-row items-center justify-between;
+}
 
-    @utility list-action {
-        @apply rounded-full border border-black/20 px-4 py-1;
-    }
+@utility list-title {
+    @apply text-2xl font-sans-bold text-primary;
+}
 
-    @utility list-action-text {
-        @apply text-lg font-sans-semibold text-primary;
-    }
+@utility list-action {
+    @apply rounded-full border border-black/20 px-4 py-1;
+}
 
+@utility list-action-text {
+    @apply text-lg font-sans-semibold text-primary;
+}
+
+/* ==========================================
+   YOUR CUSTOM UI & ANIMATION CSS — stays outside Tailwind processing
+   Define these in separate .css files or <style> blocks in components.
+   ========================================== */
+
+/* Example: custom animation keyframes, SVG filters, third-party widget overrides */
+@custom-animation fade-in { from { opacity: 0; } to { opacity: 1; } }
+@custom-animation slide-up { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
 @layer components {
 
