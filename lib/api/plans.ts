@@ -80,13 +80,4 @@ export const openBillingPortal = () => request("/plans/portal", checkoutDecoder,
 /** The paid tiers the mobile Pricing screen sells ("free" is never selectable). */
 export const isPaidPlan = (plan: PlanDto) => plan.slug !== "free";
 
-/** Backend plan -> the app's `Plan` shape (type.d.ts) used by PlanCard and the home screen. */
-export const toUiPlan = (plan: PlanDto): Plan => ({
-  id: plan.slug,
-  name: plan.name,
-  tagline: plan.tagline,
-  price: plan.price,
-  popular: plan.popular,
-  features: plan.features,
-});
 // POST /plans/webhook is called by Stripe, never by the app.

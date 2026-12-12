@@ -8,6 +8,8 @@ interface SessionValue {
   status: Status;
   user: authApi.User | null;
   signIn: (email: string, password: string) => Promise<void>;
+  /** Creates the account. It still has to be verified from the email before the app lets the person in. */
+  signUp: (input: authApi.SignupInput) => Promise<string>;
   signOut: () => Promise<void>;
 }
 
@@ -35,7 +37,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setUser(me);
         setStatus("signedIn");
       } catch {
-        // offline at launch keeps the tokens; a rejected session was already cleared by the client
+        // a rejected session was already cleared by the client
         if (!cancelled) endSession();
       }
     })();
@@ -48,9 +50,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     await authApi.login(email.trim(), password);
-    setUser(await authApi.getMe());
+    try {
+      // an account that was never verified can log in, but /auth/me answers 403: do not keep its tokens
+      setUser(await authApi.getMe());
+    } catch (error) {
+      await tokenStore.clear();
+      throw error;
+    }
     setStatus("signedIn");
   }, []);
+
+  const signUp = useCallback(async (input: authApi.SignupInput) => (await authApi.signup(input)).message, []);
 
   const signOut = useCallback(async () => {
     try {
@@ -61,7 +71,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     endSession();
   }, [endSession]);
 
-  const value = useMemo(() => ({ status, user, signIn, signOut }), [status, user, signIn, signOut]);
+  const value = useMemo(() => ({ status, user, signIn, signUp, signOut }), [status, user, signIn, signUp, signOut]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
