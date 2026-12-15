@@ -25,7 +25,7 @@ export function ReportLink({ itemId, kind }: { itemId?: string; kind: 'photo' | 
       accessibilityLabel="Report this result"
       hitSlop={8}
       onPress={() => say('Report this result', 'What is wrong with it?', [...reasons.map((r) => ({ text: r, onPress: () => send(r) })), { text: 'Cancel', style: 'cancel' as const }])}
-      style={{ alignSelf: 'center', paddingVertical: 6 }}>
+      className="report-link-trigger">
       <Row gap={6}>
         <Flag size={14} color={c.textMuted} />
         <T v="small" muted>

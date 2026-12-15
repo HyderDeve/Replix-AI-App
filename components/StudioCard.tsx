@@ -9,13 +9,12 @@ const StudioCard = ({ studio }: { studio: Studio }) => (
       {studio.image ? (
         <Image
           source={studio.image}
-          style={{ width: 84, height: 72, borderRadius: 12 }}
+          className="studio-thumb"
           resizeMode="cover"
         />
       ) : (
         <View
-          style={{ width: 84, height: 72, borderRadius: 12 }}
-          className="items-center justify-center bg-primary-dark"
+          className="studio-thumb items-center justify-center bg-primary-dark"
         >
           <View className="size-8.5 items-center justify-center rounded-full bg-accent">
             <Play size={14} color={colors.primaryDark} fill={colors.primaryDark} />

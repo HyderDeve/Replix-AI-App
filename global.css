@@ -82,6 +82,34 @@
     @apply text-lg font-sans-semibold text-primary;
 }
 
+@utility recent-tile {
+    @apply h-37.5 w-30 overflow-hidden rounded-2xl;
+}
+
+@utility recent-tile-media {
+    @apply h-full w-full;
+}
+
+@utility recent-tile-overlay {
+    @apply absolute inset-0;
+}
+
+@utility studio-thumb {
+    @apply h-18 w-21 rounded-xl;
+}
+
+@utility report-link-trigger {
+    @apply self-center py-1.5;
+}
+
+@utility onb-progress-dot {
+    @apply h-1 flex-1 rounded-sm;
+}
+
+@utility onb-skip-spacer {
+    @apply w-7.5;
+}
+
 /* ==========================================
    YOUR CUSTOM UI & ANIMATION CSS — stays outside Tailwind processing
    Define these in separate .css files or <style> blocks in components.

@@ -1,6 +1,18 @@
-import { request } from "./client";
-import { ANALYZE_TIMEOUT_MS } from "./config";
-import { type Infer, lenientStrings, nullable, number, object, record, string, unknown, withDefault } from "./decode";
+import { getValidAccessToken, request } from "./client";
+import { ANALYZE_TIMEOUT_MS, API_BASE_URL } from "./config";
+import {
+  type Infer,
+  array,
+  boolean,
+  lenientStrings,
+  nullable,
+  number,
+  object,
+  record,
+  string,
+  unknown,
+  withDefault,
+} from "./decode";
 
 /** What the AI strategist saw in the product photo (backend ProductAnalysis). Missing fields become "" / []. */
 const analysisDecoder = object({
@@ -33,6 +45,10 @@ const uploadDecoder = object({
     return analysisDecoder(v, p);
   }),
   created_at: string,
+  /** The picture is stored on the server: always for gallery / camera, for a link once it was analyzed. */
+  has_image: withDefault(boolean, false),
+  /** Path of the picture on the server, e.g. /api/v1/upload/<id>/image. Needs the access token. */
+  image_url: nullable(string),
 });
 export type Upload = Infer<typeof uploadDecoder>;
 
@@ -72,3 +88,47 @@ export const analyze = (uploadId?: string) =>
     json: uploadId ? { upload_id: uploadId } : undefined,
     timeoutMs: ANALYZE_TIMEOUT_MS,
   });
+
+export type UploadKind = "image" | "link";
+
+export interface ListUploadsOptions {
+  /** image = gallery + camera uploads, link = pasted links. Both when omitted. */
+  kind?: UploadKind;
+  /** Only uploads whose picture is stored. */
+  hasImage?: boolean;
+  limit?: number; // 1..50, server default 20
+  offset?: number;
+}
+
+/** GET /upload/: the user's uploads, newest first. */
+export function listUploads(options: ListUploadsOptions = {}) {
+  const query = [
+    options.kind && `kind=${options.kind}`,
+    options.hasImage && "has_image=true",
+    options.limit !== undefined && `limit=${options.limit}`,
+    options.offset !== undefined && `offset=${options.offset}`,
+  ].filter(Boolean);
+
+  return request(`/upload/${query.length ? `?${query.join("&")}` : ""}`, array(uploadDecoder));
+}
+
+/** GET /upload/{id} */
+export const getUpload = (id: string) => request(`/upload/${id}`, uploadDecoder);
+
+export interface RemoteImage {
+  uri: string;
+  headers: { Authorization: string };
+}
+
+/**
+ * What <Image source={...} /> needs to show a stored picture: GET /upload/{id}/image is private, so the
+ * request carries the access token. Null when there is no picture or nobody is signed in.
+ */
+export async function imageSource(imageUrl: string | null): Promise<RemoteImage | null> {
+  if (!imageUrl) return null;
+
+  const token = await getValidAccessToken();
+  if (!token) return null;
+
+  return { uri: `${API_BASE_URL}${imageUrl}`, headers: { Authorization: `Bearer ${token}` } };
+}

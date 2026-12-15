@@ -12,7 +12,7 @@ export function OnbHeader({ step, skipTo }: { step: number; skipTo?: string }) {
       <BackButton />
       <Row gap={5} style={{ flex: 1 }}>
         {[1, 2, 3, 4, 5].map((i) => (
-          <View key={i} style={{ flex: 1, height: 4, borderRadius: 2, backgroundColor: i <= step ? c.primary : c.line }} />
+          <View key={i} className="onb-progress-dot" style={{ backgroundColor: i <= step ? c.primary : c.line }} />
         ))}
       </Row>
       {skipTo ? (
@@ -22,7 +22,7 @@ export function OnbHeader({ step, skipTo }: { step: number; skipTo?: string }) {
           </T>
         </Press>
       ) : (
-        <View style={{ width: 30 }} />
+        <View className="onb-skip-spacer" />
       )}
     </Row>
   );

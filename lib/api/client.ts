@@ -115,6 +115,32 @@ const refreshAccessToken = () => {
   return refreshing;
 };
 
+/** The "exp" claim of a JWT in milliseconds, or null when the token cannot be read. */
+function expiryOf(token: string): number | null {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(globalThis.atob(payload + "=".repeat((4 - (payload.length % 4)) % 4)));
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * An access token that is good for at least another minute (refreshed first when it is about to expire).
+ * For the places that cannot go through request(), such as <Image source={{ uri, headers }} />.
+ */
+export async function getValidAccessToken(): Promise<string | null> {
+  const token = await tokenStore.getAccess();
+  const expiry = token ? expiryOf(token) : null;
+
+  if (!token || (expiry !== null && expiry - Date.now() < 60_000)) {
+    if (await refreshAccessToken()) return tokenStore.getAccess();
+  }
+
+  return token;
+}
+
 async function endSession(): Promise<never> {
   await tokenStore.clear();
   onSignedOut?.();

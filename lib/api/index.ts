@@ -7,7 +7,7 @@ export * as preferencesApi from "./preferences";
 
 export { ApiError, decodeApiError } from "./errors";
 export { DecodeError } from "./decode";
-export { request, setSignedOutHandler } from "./client";
+export { getValidAccessToken, request, setSignedOutHandler } from "./client";
 export { tokenStore } from "./tokens";
 export { API_BASE_URL, UPLOAD_MAX_MB, resolveAreaModes } from "./config";
 export { live } from "./live";

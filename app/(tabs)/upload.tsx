@@ -1,6 +1,7 @@
 import * as Clipboard from "expo-clipboard";
 import * as ImagePicker from "expo-image-picker";
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Alert, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { UploadBox, UrlBox } from "@/components/Upload";
@@ -10,6 +11,7 @@ import { icons } from "@/constants/icons";
 import { useBottomTabBarHeight } from "expo-router/tabs";
 import ScreenHeader from "@/components/ScreenHeader";
 import  useAppTheme  from "@/hooks/useAppTheme";
+import { useUploadImage } from "@/hooks/useUploadImage";
 import { ApiError, UPLOAD_MAX_MB, uploadApi } from "@/lib/api";
 
 type ImageSource = "gallery" | "camera";
@@ -34,8 +36,38 @@ const Upload = () => {
   const [result, setResult] = useState<uploadApi.Upload | null>(null); // what the card shows
   const [busy, setBusy] = useState(false);
   const [sourceSheet, setSourceSheet] = useState(false);
+  // the pictures the server holds for the two cards: the latest image upload and the latest analyzed link
+  const [imageUpload, setImageUpload] = useState<uploadApi.Upload | null>(null);
+  const [linkUpload, setLinkUpload] = useState<uploadApi.Upload | null>(null);
+  const imagePicture = useUploadImage(imageUpload);
+  const linkPicture = useUploadImage(linkUpload);
   const { background } = useAppTheme();
   const tabBarHeight = useBottomTabBarHeight();
+
+  // GET /upload/: fill the cards from the database whenever the tab opens, so they survive app and server restarts
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+
+      (async () => {
+        try {
+          const [images, links] = await Promise.all([
+            uploadApi.listUploads({ kind: "image", hasImage: true, limit: 1 }),
+            uploadApi.listUploads({ kind: "link", hasImage: true, limit: 1 }),
+          ]);
+          if (cancelled) return;
+          setImageUpload(images[0] ?? null);
+          setLinkUpload(links[0] ?? null);
+        } catch {
+          // the cards keep their placeholders
+        }
+      })();
+
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
 
   const guard = async (work: () => Promise<void>) => {
     if (busy) return;
@@ -60,7 +92,9 @@ const Upload = () => {
       const picked = await launch({ mediaTypes: ["images"], quality: 0.8 });
       const asset = picked.canceled ? null : picked.assets[0];
       if (!asset) return;
-      setResult(await uploadApi.pickImage(toPickedImage(asset), { source }));
+      const stored = await uploadApi.pickImage(toPickedImage(asset), { source });
+      setResult(stored);
+      setImageUpload(stored);
     });
 
   // POST /upload/paste
@@ -84,7 +118,9 @@ const Upload = () => {
         target = pasted?.source_url === link ? pasted : await uploadApi.pasteLink(link);
         setPasted(target);
       }
-      setResult(await uploadApi.analyze(target.id));
+      const analyzed = await uploadApi.analyze(target.id);
+      setResult(analyzed);
+      if (analyzed.has_image) (analyzed.source === "link" ? setLinkUpload : setImageUpload)(analyzed); // a link gets its picture when analyzed
     });
 
   return (
@@ -101,13 +137,13 @@ const Upload = () => {
       >
         <ScreenHeader />
         <UploadBox
-          image={require("@/assets/images/product.png")}
+          image={imagePicture ?? require("@/assets/images/product.png")}
           icon={icons.upload}
           subtitle={`Use JPG, PNG, or WEBP (max ${UPLOAD_MAX_MB} MB).`}
           onPress={() => setSourceSheet(true)}
         />
         <UrlBox
-          image={require("@/assets/images/link.png")}
+          image={linkPicture ?? require("@/assets/images/link.png")}
           value={url}
           onChangeText={setUrl}
           onPaste={handlePaste}
