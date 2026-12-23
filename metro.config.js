@@ -1,4 +1,7 @@
 const { getDefaultConfig } = require("expo/metro-config");
+const { withNativewind } = require("nativewind/metro");
 
 /** @type {import('expo/metro-config').MetroConfig} */
-module.exports = getDefaultConfig(__dirname);
+const config = withNativewind(getDefaultConfig(__dirname));
+
+module.exports = config;

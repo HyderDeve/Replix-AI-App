@@ -116,8 +116,8 @@
    ========================================== */
 
 /* Example: custom animation keyframes, SVG filters, third-party widget overrides */
-@custom-animation fade-in { from { opacity: 0; } to { opacity: 1; } }
-@custom-animation slide-up { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+/* @custom-animation fade-in { from { opacity: 0; } to { opacity: 1; } }
+@custom-animation slide-up { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } } */
 
 @layer components {
 

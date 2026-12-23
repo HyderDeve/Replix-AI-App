@@ -8,14 +8,15 @@ everything that touches the server goes to the **Replix FastAPI backend** (`Hyde
 
 ```bash
 cp .env.example .env        # set EXPO_PUBLIC_API_URL to your FastAPI server
-npm install
-npx expo start              # Expo Go works: no native-only modules are needed
+bun install                 # or npm install
+npx expo start --clear      # first start after the NativeWind setup: clear the Metro cache
 ```
 
-Backend `.env`: add the phone's address to `ALLOWED_HOSTS` and set the Stripe return URLs to `replix://billing/success`
-and `replix://billing/cancel` (the app's scheme is `replix`).
+Backend `.env`: add the phone's address to `ALLOWED_HOSTS` and set the Stripe return URLs to `replixaiapp://billing/success`
+and `replixaiapp://billing/cancel` (the app's scheme in `app.json` is `replixaiapp`).
 
-`npm run typecheck` and `npx expo lint` are both clean.
+Styling: StyleSheet plus NativeWind v5 (Tailwind 4). Utilities live in `global.css`, imported once in `app/_layout.tsx`.
+Run `npm run typecheck` and `npx expo lint` after `bun install`.
 
 ## Layout
 
