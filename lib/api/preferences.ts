@@ -1,7 +1,18 @@
 import { request } from "./client";
 import { type Infer, boolean, literal, object, string } from "./decode";
 
+const notificationTypes = object({
+  video: boolean,
+  ready: boolean,
+  failed: boolean,
+  low: boolean,
+  billing: boolean,
+  marketing: boolean,
+});
+export type NotificationTypes = Infer<typeof notificationTypes>;
+
 const preferencesDecoder = object({
+  notification_types: notificationTypes,
   language: string,
   notifications_enabled: boolean,
   export_quality: literal("standard", "high", "original"),
@@ -55,6 +66,10 @@ export const setPrivacy = (changes: PrivacyChanges) =>
 /** PATCH /preferences/notifications */
 export const setNotifications = (notifications_enabled: boolean) =>
   request("/preferences/notifications", preferencesDecoder, { method: "PATCH", json: { notifications_enabled } });
+
+/** PATCH /preferences/notifications: the master switch and/or single types. */
+export const setNotificationTypes = (changes: Partial<NotificationTypes> & { notifications_enabled?: boolean }) =>
+  request("/preferences/notifications", preferencesDecoder, { method: "PATCH", json: changes });
 
 /** PATCH /preferences/export-quality */
 export const setExportQuality = (export_quality: ExportQuality) =>

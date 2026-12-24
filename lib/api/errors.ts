@@ -11,6 +11,7 @@ interface ApiErrorInit {
   message: string;
   resolution?: string | null;
   fieldErrors?: FieldError[];
+  code?: string | null;
 }
 
 /**
@@ -22,6 +23,7 @@ export class ApiError extends Error {
   readonly status: number; // 0 when no HTTP response was received
   readonly resolution: string | null;
   readonly fieldErrors: FieldError[];
+  readonly code: string | null; // e.g. "no_credits", "plan_required"
 
   constructor(init: ApiErrorInit) {
     super(init.message);
@@ -30,6 +32,7 @@ export class ApiError extends Error {
     this.status = init.status;
     this.resolution = init.resolution ?? null;
     this.fieldErrors = init.fieldErrors ?? [];
+    this.code = init.code ?? null;
   }
 
   /** Message plus the backend's resolution hint, ready for an Alert. */
@@ -67,7 +70,7 @@ export function decodeApiError(status: number, body: unknown): ApiError {
     // 1
     const direct = text(body.message);
     if (direct) {
-      return new ApiError({ kind: "http", status, message: direct, resolution: text(body.Resolution) });
+      return new ApiError({ kind: "http", status, message: direct, resolution: text(body.Resolution), code: text(body.code) });
     }
 
     const detail = body.detail;
@@ -76,7 +79,7 @@ export function decodeApiError(status: number, body: unknown): ApiError {
     if (isRecord(detail)) {
       const nested = text(detail.message);
       if (nested) {
-        return new ApiError({ kind: "http", status, message: nested, resolution: text(detail.Resolution) });
+        return new ApiError({ kind: "http", status, message: nested, resolution: text(detail.Resolution), code: text(detail.code) });
       }
     }
 

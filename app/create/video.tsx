@@ -110,6 +110,7 @@ export default function Video() {
       <View style={{ gap: space.sm }}>
         <Label>Anything to add? (optional)</Label>
         <AiField
+          field="motion"
           value={note}
           onChange={setNote}
           minHeight={56}

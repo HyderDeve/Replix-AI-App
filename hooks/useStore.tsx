@@ -152,6 +152,7 @@ const fromStored = (p: StoredProduct): Product => ({
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const scheme = useColorScheme();
   const session_ = useSession();
+  const [session, setSession] = useState<Session | null>(null);
   const [paysOnWeb, setPaysOnWeb] = useState(false);
   const [planInfo, setPlanInfo] = useState<PlanInfo>(null);
   const liveCredits = startModes.credits === 'live';
@@ -165,7 +166,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [appearance, setAppearance] = useState<Appearance>((['dark', 'auto'].includes(query?.get('theme') ?? '') ? query!.get('theme') : 'light') as Appearance);
   const [products, setProducts] = useState<Product[]>(startModes.products === 'live' ? [] : seedProducts);
   const [productId, setProductId] = useState<string | null>(null);
-  const [library, setLibrary] = useState<LibItem[]>(seedLibrary);
+  const [library, setLibrary] = useState<LibItem[]>(startModes.jobs === 'live' ? [] : seedLibrary);
   const [brandKit, setBrandKit] = useState(startModes.brand !== 'live');
   const [brandLoading, setBrandLoading] = useState(false);
   const [askedNotifications, setAskedNotifications] = useState(false);
@@ -173,7 +174,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [saves, setSaves] = useState(0);
   const [person, setPerson] = useState<string | null>('ayesha');
   const [apiMode, setApiModes] = useState<Record<Area, Mode>>(startModes);
-  const [session, setSession] = useState<Session | null>(null);
   const [templates, setTemplates] = useState<Template[]>(seedTemplates);
   const [brands, setBrands] = useState<BrandInfo[]>(startModes.brand === 'live' ? [] : [mockBrand]);
   const [notifPrefs, setNotifPrefs] = useState<NotifPrefs>({ video: true, ready: true, failed: true, low: true, billing: true, marketing: false });
@@ -183,6 +183,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // ---- Products kept on this phone (live): load them once, save every change, and let the AI name new photos ----
   const productsLive = apiMode.products === 'live';
   const hydrated = useRef(false);
+  const userId = session?.userId ?? null;
+  const lastUser = useRef<string | null>(null);
   const tried = useRef(new Set<string>());
   useEffect(() => {
     if (!productsLive) {
@@ -190,12 +192,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     let cancelled = false;
+    hydrated.current = false;
+    // Someone else signed in (or out): the last account's uploaded products leave the screen.
+    if (lastUser.current !== userId) {
+      if (lastUser.current) setProducts((now) => now.filter((p) => !p.uploadId));
+      lastUser.current = userId;
+    }
     live.products
       .list()
       .then((list) => {
         if (cancelled) return;
         // Anything added while this was loading stays.
-        setProducts((now) => [...now, ...list.filter((s) => !now.some((p) => p.id === s.id)).map(fromStored)]);
+        // The server's copy wins (fresh picture links); anything added while this was loading stays.
+        setProducts((now) => [...now.filter((p) => !list.some((s) => s.id === p.id)), ...list.map(fromStored)]);
         hydrated.current = true;
       })
       .catch(() => {
@@ -204,7 +213,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [productsLive]);
+  }, [productsLive, userId]);
   useEffect(() => {
     if (!productsLive || !hydrated.current) return;
     live.products.save(products.filter((p) => p.uri).map(toStored)).catch(() => {});
@@ -252,7 +261,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       isDark,
       products,
       addProduct: (p) => setProducts((x) => [p, ...x]),
-      removeProduct: (id) => setProducts((x) => x.filter((p) => p.id !== id)),
+      removeProduct: (id) => {
+        setProducts((x) => x.filter((p) => p.id !== id));
+        if (apiMode.products === 'live') live.products.remove(id).catch((e) => fail(e));
+      },
       productId,
       setProductId,
       hasProduct: productId !== null && products.some((p) => p.id === productId),
@@ -294,10 +306,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             setProductId(null);
           }
           if (a === 'templates') setTemplates(seedTemplates);
+          if (a === 'jobs') setLibrary(seedLibrary);
           if (a === 'brand') {
             setBrands([mockBrand]);
             setBrandKit(true);
           }
+        } else if (a === 'jobs') {
+          setLibrary([]);
         } else if (a === 'products') {
           setProducts([]);
           setProductId(null);

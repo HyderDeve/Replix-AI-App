@@ -48,6 +48,7 @@ export type BrandPatch = {
 export type NewProduct = { name: string; desc?: string; price?: string; photoUri: string };
 /** What the AI saw in a product photo, turned into what the product form needs. */
 export type ProductGuess = { uploadId: string; name: string; desc: string };
+export type WriteField = 'script' | 'motion' | 'idea' | 'ending' | 'story';
 
 // The generation request the Studio screens build (see lib/jobreq.ts). FastAPI has no generation
 // routes yet, so it only feeds the on-device sample maker; when the routes exist, lib/api/live.ts
@@ -86,8 +87,7 @@ export type NotificationPrefs = { video: boolean; ready: boolean; failed: boolea
 // The whole backend, as the screens see it.
 export interface Api {
   profile: {
-    // Name comes from /auth/me (first + last name). FastAPI has no "rename" route, so an edited
-    // display name is kept on this phone.
+    // Name comes from /auth/me (first + last name); renaming is PATCH /auth/me.
     get(): Promise<{ name: string | null; avatarUrl: string | null }>;
     setName(name: string): Promise<void>;
   };
@@ -96,7 +96,7 @@ export interface Api {
     remove(): Promise<void>;
   };
   reports: {
-    // "Report this result". FastAPI has no moderation queue yet, so reports are kept on the phone.
+    // "Report this result": POST /reports
     create(r: { outputId: string | null; kind: 'photo' | 'ad' | 'video'; reason: string }): Promise<void>;
   };
   credits: {
@@ -107,10 +107,11 @@ export interface Api {
   };
   templates: { list(): Promise<{ slug: string; studio: 'photo' | 'ad'; name: string; pro: boolean }[]> };
   products: {
-    // Products live on this phone; adding one uploads the photo (POST /upload/pick-image) and asks the
-    // AI what it is (POST /upload/analyze), so the form can be filled in for the person.
+    // Products are saved on the server (/products) and cached on the phone. A new photo is uploaded and
+    // analyzed first (/upload), so the form can be filled in for the person.
     list(): Promise<StoredProduct[]>;
     save(list: StoredProduct[]): Promise<void>;
+    remove(id: string): Promise<void>;
     guess(photoUri: string): Promise<ProductGuess>;
   };
   brand: {
@@ -134,11 +135,15 @@ export interface Api {
     concept(id: string, a: ConceptAction): Promise<void>;
     watch(id: string, cb: () => void): () => void;
     cutout(productId: string): Promise<{ imageUrl: string; path: string; cost: number }>;
+    // "Write with AI": POST /write
+    write(field: WriteField, product: { name: string; desc: string }): Promise<string>;
   };
   notifications: {
-    // Per-type switches are kept on the phone; the master switch is PATCH /preferences/notifications.
+    // The switches are PATCH /preferences/notifications; the phone's push token is /notifications/token.
     prefs(): Promise<NotificationPrefs>;
     setPrefs(p: Partial<NotificationPrefs>): Promise<NotificationPrefs>;
+    register(): Promise<void>;
+    unregister(): Promise<void>;
   };
   purchases: {
     // Stripe Checkout (POST /plans/select/{slug}, POST /plans/credit-packs/{credits}) in the in-app browser.
@@ -158,6 +163,7 @@ export type StoredProduct = {
   price?: string;
   uri: string;
   uploadId?: string;
+  serverId?: string; // id of the product on the server, once saved there
   photos: number;
   used: number;
 };

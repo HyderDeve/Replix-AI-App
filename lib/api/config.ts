@@ -23,9 +23,8 @@ export const ANALYZE_TIMEOUT_MS = 90_000;
 export const UPLOAD_MAX_MB = 5;
 
 /**
- * Which parts of the app talk to the FastAPI backend ("live") and which still run on the built-in
- * sample data ("mock"). Generation (jobs), templates and the library have no FastAPI routes yet,
- * so they stay on sample data. Override with EXPO_PUBLIC_API_MODE (see .env.example).
+ * Which parts of the app talk to the FastAPI backend ("live") and which run on the built-in
+ * sample data ("mock"). Everything is live; override with EXPO_PUBLIC_API_MODE (see .env.example).
  */
 const DEFAULT_MODES: Record<Area, Mode> = {
   auth: "live",
@@ -34,8 +33,8 @@ const DEFAULT_MODES: Record<Area, Mode> = {
   products: "live",
   purchases: "live",
   notifications: "live",
-  templates: "mock",
-  jobs: "mock",
+  templates: "live",
+  jobs: "live", // also covers the library, "Write with AI" and reports
 };
 
 export function resolveAreaModes(setting: string | undefined | null): Record<Area, Mode> {

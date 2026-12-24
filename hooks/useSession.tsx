@@ -1,6 +1,6 @@
 import { type ReactNode, createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { authApi, setSignedOutHandler, tokenStore } from "@/lib/api";
+import { authApi, live, setSignedOutHandler, tokenStore } from "@/lib/api";
 
 type Status = "loading" | "signedIn" | "signedOut";
 
@@ -63,6 +63,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signUp = useCallback(async (input: authApi.SignupInput) => (await authApi.signup(input)).message, []);
 
   const signOut = useCallback(async () => {
+    await live.notifications.unregister().catch(() => {});
     try {
       await authApi.logout();
     } catch {

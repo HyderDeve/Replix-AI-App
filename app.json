@@ -188,11 +188,15 @@
     },
     "description": "Turn product photos into studio shots, ads and short videos with AI.",
     "extra": {
+      "eas": {
+        "projectId": "424ba1bb-b758-42fd-ac8c-64d9f66e94e9"
+      },
       "router": {
         "asyncRoutes": {
           "web": true
         }
       }
-    }
+    },
+    "owner": "hyder-dev-natives-team"
   }
 }

@@ -55,6 +55,10 @@ export const requestPasswordReset = (email: string) =>
 /** GET /auth/me */
 export const getMe = () => request("/auth/me", userDecoder);
 
+/** PATCH /auth/me */
+export const updateMe = (changes: { first_name?: string; last_name?: string }) =>
+  request("/auth/me", userDecoder, { method: "PATCH", json: changes });
+
 /** POST /auth/logout. Revokes both tokens on the server, then forgets them on the device. */
 export async function logout() {
   const refresh_token = await tokenStore.getRefresh();

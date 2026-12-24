@@ -4,6 +4,13 @@ export * as plansApi from "./plans";
 export * as uploadApi from "./upload";
 export * as brandKitApi from "./brandKit";
 export * as preferencesApi from "./preferences";
+export * as jobsApi from "./jobs";
+export * as libraryApi from "./library";
+export * as productsApi from "./products";
+export * as templatesApi from "./templates";
+export * as notificationsApi from "./notifications";
+export * as reportsApi from "./reports";
+export * as writeApi from "./write";
 
 export { ApiError, decodeApiError } from "./errors";
 export { DecodeError } from "./decode";

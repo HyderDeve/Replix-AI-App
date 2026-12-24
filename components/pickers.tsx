@@ -8,8 +8,10 @@ import { CatalogItem } from '@/constants/catalog';
 import { Template, templateGroups, templates } from '@/constants/data';
 import { useStore } from '@/hooks/useStore';
 import { pickPhoto } from '@/lib/pick';
+import { live } from '@/lib/api/live';
+import type { WriteField } from '@/lib/api/types';
 import { font, pad } from '@/constants/theme';
-import { FilterChip, Press, ProBadge, T } from '@/components/ui';
+import { FilterChip, Press, ProBadge, say, T } from '@/components/ui';
 
 // Horizontal strip of real photos to pick from (used by "piece by piece").
 export function ImageStrip({
@@ -142,12 +144,14 @@ export function TemplateBrowser({ kind, visible, value, onPick, onClose }: { kin
   );
 }
 
-// Text box with a "Write with AI" / "Suggest with AI" button (as in the web studio). Test build: fills a sample.
+// Text box with a "Write with AI" / "Suggest with AI" button (as in the web studio).
+// Live: the server writes it (POST /write). Sample mode: fills a sample.
 export function AiField({
   value,
   onChange,
   placeholder,
   ai = 'Write with AI',
+  field,
   samples,
   minHeight = 96,
 }: {
@@ -155,14 +159,23 @@ export function AiField({
   onChange: (t: string) => void;
   placeholder: string;
   ai?: string;
+  field: WriteField;
   samples: string[];
   minHeight?: number;
 }) {
-  const { c } = useStore();
+  const { c, isLive, product, hasProduct } = useStore();
   const [busy, setBusy] = useState(false);
   const [n, setN] = useState(0);
   const write = () => {
     setBusy(true);
+    if (isLive('jobs')) {
+      live.jobs
+        .write(field, hasProduct ? product : { name: '', desc: '' })
+        .then(onChange)
+        .catch((e) => say("Couldn't write that", e instanceof Error ? e.message : String(e)))
+        .finally(() => setBusy(false));
+      return;
+    }
     setTimeout(() => {
       onChange(samples[n % samples.length]);
       setN(n + 1);

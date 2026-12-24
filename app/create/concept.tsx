@@ -89,11 +89,11 @@ export default function Concept() {
         One or two lines about what happens. No idea? Let AI suggest one.
       </T>
       <View>
-        <AiField value={idea} onChange={setIdea} placeholder={`e.g. ${ideas[0]}`} ai="Suggest with AI" samples={ideas} />
+        <AiField field="idea" value={idea} onChange={setIdea} placeholder={`e.g. ${ideas[0]}`} ai="Suggest with AI" samples={ideas} />
       </View>
       <Label>How it ends (optional)</Label>
       <View>
-        <AiField value={ending} onChange={setEnding} minHeight={56} placeholder="What's the payoff at the end?" ai="Suggest with AI" samples={endings} />
+        <AiField field="ending" value={ending} onChange={setEnding} minHeight={56} placeholder="What's the payoff at the end?" ai="Suggest with AI" samples={endings} />
       </View>
       <Label>The feeling (optional)</Label>
       <Row wrap gap={8}>
@@ -135,7 +135,7 @@ export default function Concept() {
         <>
           <Label>Script (optional)</Label>
           <View>
-            <AiField value={script} onChange={setScript} minHeight={64} placeholder="Lines, voiceover or dialogue for the whole ad." samples={scripts} />
+            <AiField field="story" value={script} onChange={setScript} minHeight={64} placeholder="Lines, voiceover or dialogue for the whole ad." samples={scripts} />
           </View>
           <Label>Who's in it (optional)</Label>
           <ImageStrip items={characters} value={cast} onChange={setCast} optional noneLabel="AI picks" upload="Upload" />

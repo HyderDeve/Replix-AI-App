@@ -78,7 +78,7 @@ export default function Ugc() {
   };
   const scriptField = (
     <View>
-      <AiField value={script} onChange={setScript} placeholder="e.g. I've used it for a week and my skin feels so soft…" samples={scriptSamples} />
+      <AiField field="script" value={script} onChange={setScript} placeholder="e.g. I've used it for a week and my skin feels so soft…" samples={scriptSamples} />
     </View>
   );
   const lengthChips = (

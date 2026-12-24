@@ -37,7 +37,7 @@ Screens never call the endpoint modules directly. They use the store, and the st
 
 | App feature | Endpoints |
 | --- | --- |
-| Sign up / log in / session | `POST /auth/signup`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/me`, verification + password reset |
+| Sign up / log in / session | `POST /auth/signup`, `/auth/login`, `/auth/refresh-token`, `/auth/logout`, `GET /auth/me`, verification + password reset |
 | Plan, credits | `GET /plans/current` (balance, plan, renewal) |
 | Paywall, Your plan, Get credits | `GET /plans/`, `GET /plans/credit-packs`, `POST /plans/select/{slug}`, `POST /plans/credit-packs/{credits}`, `POST /plans/portal` (Stripe in the in-app browser) |
 | Brand kit tab and sheets | `GET /brand-kit/all`, `POST /brand-kit/`, `POST /brand-kit/extract`, `PATCH /brand-kit/`, `PATCH /brand-kit/{id}/activate`, `DELETE /brand-kit/` |
@@ -45,21 +45,20 @@ Screens never call the endpoint modules directly. They use the store, and the st
 | Preferences, Privacy settings, Notifications | `/preferences/*` |
 | FAQs, Terms | `GET /about/help`, `GET /about/terms` |
 | Delete account | `DELETE /preferences/account` |
+| Studios, making screen, concept review, remove background | `POST /jobs/`, `/jobs/{id}/run`, `GET /jobs/{id}`, `/jobs/{id}/concept`, `/jobs/cutout` |
+| Library | `GET /library/`, `DELETE /library/` |
+| Products | `/products/` (cached on the phone) |
+| Templates | `GET /templates/` |
+| Write with AI | `POST /write/` |
+| Rename, reports, push token | `PATCH /auth/me`, `POST /reports/`, `/notifications/token` |
 
 ## What still runs on sample data
 
-FastAPI has no routes yet for these, so they run on the built-in sample logic (the screens, credit costs and flows
-are Sufyan's) and are marked "mock" in `lib/api/config.ts`:
-
-- **Making photos / ads / videos** (`jobs`) and the **library**: generation is simulated on the phone. Sample jobs
-  spend credits on the phone only; the server balance is read again the next time the app comes to the front.
-- **Templates** (static list) and the **Shopify import** screens.
-- **Renaming the account**: kept on the phone (no `PATCH /auth/me`). **Reports** and **per-type notification
-  switches** are also kept on the phone (the master switch is `PATCH /preferences/notifications`).
+- **Shopify import** screens.
 - **Apple / Google sign-in**: the backend only has email + password, so those buttons show only in review mode.
 
-When FastAPI gets generation routes, `jobs.*` and `library.*` in `lib/api/live.ts` are the only things to fill in
-(they already throw `NotReadyError`), then flip the area to `live`.
+What the server can make depends on its `GENERATION_PROVIDER`: `local` makes placeholder photos and ads only,
+`fal` makes everything.
 
 ## Switching parts between live and sample data
 
