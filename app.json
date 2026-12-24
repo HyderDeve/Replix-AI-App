@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Replix AI",
-    "slug": "Replix_AI_App",
+    "slug": "replix-ai-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -189,7 +189,7 @@
     "description": "Turn product photos into studio shots, ads and short videos with AI.",
     "extra": {
       "eas": {
-        "projectId": "424ba1bb-b758-42fd-ac8c-64d9f66e94e9"
+        "projectId": "a5481dae-9cf8-44f0-ab4f-f7ddbf1097f4"
       },
       "router": {
         "asyncRoutes": {
