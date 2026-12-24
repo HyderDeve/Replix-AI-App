@@ -10,7 +10,8 @@
     },
     "preview": {
         "env": {
-    "EXPO_PUBLIC_API_URL": "https://julian-tremendous-accessed-mild.trycloudflare.com"
+    "EXPO_PUBLIC_API_URL": "https://julian-tremendous-accessed-mild.trycloudflare.com",
+    "EXPO_PUBLIC_API_MODE" : "live"
     },
       "distribution": "internal",
       "android": {
