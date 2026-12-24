@@ -9,6 +9,9 @@
       "distribution": "internal"
     },
     "preview": {
+        "env": {
+    "EXPO_PUBLIC_API_URL": "https://julian-tremendous-accessed-mild.trycloudflare.com"
+    },
       "distribution": "internal",
       "android": {
         "buildType": "apk"
